@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Daily games: Wordle, Connections, Krillion and more</title>
+<meta name="description" content="Wordle, Connections, Krillion, Strands, Quordle, Worldle and more daily puzzle games on one board, with streaks, countdowns and a daily notification.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#ffd23f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#241637);--ink:light-dark(#1b1230,#fff3c9);--card:light-dark(#fffaf0,#38264f);--word:#2340e0;--trivia:#d01f68;--map:#00766c;--screen:#7429c4;--logic:#b34100}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.go{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--ink);color:var(--bg)}
+input,select,textarea{width:100%;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:var(--card)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-top:28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0}
+header p{margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+#news{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
+#bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px}
+#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#q{flex:1 1 180px;max-width:280px}
+</style>
+<header><div><h1>Daily games</h1><p id="sum" role="status">Loading your board</p></div>
+<div class="acts"><a class="go" id="next" href="https://www.nytimes.com/games/wordle/index.html">Play Wordle</a><button id="bell">Notify me</button><button id="copy">Copy my results</button></div></header>
+<main><div id="news" role="status" hidden></div>
+<div id="bar"><div id="tabs"></div><input id="q" type="search" placeholder="Find a game" aria-label="Find a game"></div>
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.t{border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.t>a{display:block;color:#fff;text-decoration:none;padding:14px;flex:1;background:var(--c)}
+.t>a:focus-visible{outline-color:#fff;outline-offset:-5px}
+.pic{width:84px;height:84px;margin:4px auto 14px!important;transition:transform .2s}.pic img{display:block;width:100%;height:100%;object-fit:contain;border-radius:18px;background:#fff}.pic svg{display:block;width:100%}.t>a:hover .pic{transform:scale(1.07)}.done .pic img{opacity:.55}
+.t b{display:block;font-size:19px;line-height:1.15;font-weight:800}
+.t span{display:block;font-size:14px;line-height:1.35;margin-top:4px}
+.row{display:flex}.row button{border-radius:0;background:none;padding:8px 10px;font-size:14px;white-space:nowrap}.row .d{flex:1;justify-content:start}
+.done>a{background:color-mix(in srgb,var(--c) 45%,#1b1230)}
+.ask .d{background:var(--ink);color:var(--card)}
+#none{padding:40px 0}
+footer{padding-block:28px 48px;font-size:14px}footer p{max-width:68ch}
+</style>
+<div id="grid"></div><p id="none" hidden>No games match. Try another tab, or add one yourself.</p></main>
+<footer><div class="acts"><button id="add">Add a game</button><button id="dev">Use on another device</button></div>
+<p>Each tile opens the game on its own official site in this tab; press Back to return here. The game runs on that site, so the puzzle is always today's real one and your streaks there carry on. This board is not connected to those sites, so tick games off here yourself. Games with no published reset time are shown as changing at your midnight.</p><p id="save"></p></footer>
+<style>
+dialog{border:0;border-radius:16px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#1b1230b0}dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1}
+dialog label{display:block;margin:12px 0;font-weight:500}dialog .acts{margin-top:16px}dialog button{background:var(--bg)}
+</style>
+<dialog id="info" aria-labelledby="iname"><h2 id="iname"></h2><p id="istat"></p><label>Today's result<textarea id="res" rows="6" maxlength="1500" placeholder="Paste the text from the game's Share button"></textarea></label>
+<label>Icon address, if the picture is wrong<input id="iico" type="url" placeholder="https://"></label>
+<div class="acts"><button id="isave">Save</button><button id="ifav"></button><button id="idel">Delete game</button><button id="iclose">Close</button></div></dialog>
+<dialog id="nd" aria-labelledby="nh"><h2 id="nh">Daily notification</h2><p id="ntext"></p><label id="nl">Notify me at<select id="nt"></select></label>
+<div class="acts"><button id="non">Turn on</button><button id="ntest">Send a test</button><button id="noff">Turn off</button><button id="nclose">Close</button></div></dialog>
+<dialog id="dd" aria-labelledby="dh"><h2 id="dh">Use on another device</h2><p>Open this private link once on your other device. Both will then share the same games, ticks and streaks. Anyone with the link can change your board.</p><label>Your link<input id="dl" readonly></label><p id="dmsg" role="status"></p><div class="acts"><button id="dcopy">Copy link</button><button id="dclose">Close</button></div></dialog>
+<dialog id="addd" aria-labelledby="ah"><form id="af"><h2 id="ah">Add a game</h2><label>Name<input id="an" required maxlength="30"></label><label>Web address<input id="au" type="url" required placeholder="https://"></label>
+<label>Type<select id="ac"><option value="word">Words</option><option value="trivia">Trivia</option><option value="map">Maps</option><option value="screen">Film</option><option value="logic">Logic</option></select></label>
+<label>New puzzle at<select id="az"><option value="">My midnight</option><option value="et">Midnight in New York</option></select></label><p id="aerr" role="alert"></p>
+<div class="acts"><button>Add</button><button type="button" id="aclose">Cancel</button></div></form></dialog>
+<script type="module">
+import {GAMES} from './games.js';
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TABS=[['mine','My games'],['all','All'],['word','Words'],['trivia','Trivia'],['map','Maps'],['screen','Film'],['logic','Logic']];
+const NY='America/New_York';
+const fm={},parts=z=>{const f=fm[z||'']??=new Intl.DateTimeFormat('en-GB',{timeZone:z==='et'?NY:undefined,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});return Object.fromEntries(f.formatToParts(new Date()).map(p=>[p.type,p.value]))};
+const day=z=>{const p=parts(z);return p.year+'-'+p.month+'-'+p.day};
+const left=z=>{const p=parts(z);return 86400-p.hour*3600-p.minute*60-(+p.second)};
+const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m?m+'m':'under a minute'};
+const back=k=>new Date(Date.parse(k+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+let S={},tab='mine',q='',cur=null,asked={};
+const games=()=>[...GAMES,...Object.entries(S).filter(([,v])=>v.custom&&/^https:\/\//.test(v.custom.url)).map(([id,v])=>({hint:'Added by you',pic:'00100/00100/11111/00100/00100',start:true,...v.custom,id,own:true}))];
+const fav=g=>S[g.id]?.fav??g.start,done=g=>S[g.id]?.days?.[day(g.zone)]!=null;
+const streak=g=>{const d=S[g.id]?.days||{};let k=day(g.zone),n=0;if(d[k]==null)k=back(k);while(d[k]!=null){n++;k=back(k)}return n};
+const pic=p=>'<svg viewBox="0 0 50 50" aria-hidden="true">'+p.split('/').map((r,y)=>[...r].map((c,x)=>`<rect x="${x*10+1}" y="${y*10+1}" width="8" height="8" rx="1.5" fill="#fff" opacity="${c==='1'?1:.18}"/>`).join('')).join('')+'</svg>';
+// Icons: 0 the icon the game's page names, 1 its favicon, 2 the board's own picture
+const stage={},fav128=u=>'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url='+encodeURIComponent(u);
+const src=g=>{const own=S[g.id]?.icon,n=stage[g.id]??0;if(own&&n===0)return own;return n<=(own?1:0)?(g.own?fav128(g.url):'/api/icon/'+g.id):n===(own?2:1)&&!g.own?fav128(g.url):null};
+const art=g=>{const u=src(g);return u?`<img src="${esc(u)}" alt="" width="84" height="84" referrerpolicy="no-referrer" data-icon="${esc(g.id)}">`:pic(g.pic)};
+const nextIcon=i=>{const g=get(i.dataset.icon);if(!g||!i.isConnected)return;stage[g.id]=(stage[g.id]??0)+1;i.parentNode.innerHTML=art(g)};
+document.addEventListener('error',e=>{if(e.target.dataset?.icon)nextIcon(e.target)},true);
+document.addEventListener('load',e=>{const i=e.target;if(i.dataset?.icon&&i.naturalWidth&&i.naturalWidth<=16&&!/\.svg/.test(i.src))nextIcon(i)},true);
+function render(){
+ note();
+ const f=document.activeElement?.dataset?.k,all=games(),mine=all.filter(fav),todo=mine.filter(g=>!done(g));
+ const list=all.filter(g=>(q||tab==='all'||(tab==='mine'?fav(g):g.cat===tab))&&g.name.toLowerCase().includes(q.toLowerCase()));
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" data-k="tab-${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
+ $('grid').innerHTML=list.map(g=>{const d=done(g),s=streak(g);
+  return `<div class="t ${d?'done':asked[g.id]===day(g.zone)?'ask':''}" style="--c:var(--${TABS.some(t=>t[0]===g.cat)?g.cat:'word'})"><a href="${esc(g.url)}" data-play="${esc(g.id)}" data-k="p-${esc(g.id)}"><span class="pic">${art(g)}</span><b>${esc(g.name)}</b><span>${d?'New one in '+dur(left(g.zone)):esc(g.hint)}</span></a><div class="row"><button class="d" data-done="${esc(g.id)}" data-k="d-${esc(g.id)}" aria-pressed="${d}">${d?(s>1?s+' days running':'Done'):asked[g.id]===day(g.zone)?'Finished?':'Mark done'}</button><button data-info="${esc(g.id)}" data-k="i-${esc(g.id)}" aria-label="Result and options for ${esc(g.name)}">More</button></div></div>`}).join('');
+ $('none').hidden=!!list.length;
+ const nx=todo[0];$('next').hidden=!nx;if(nx){$('next').textContent='Play '+nx.name;$('next').href=nx.url;$('next').dataset.play=nx.id}
+ const soon=mine.length?Math.min(...mine.map(g=>left(g.zone))):0;
+ $('sum').textContent=!mine.length?'Pick your games from the All tab.':(todo.length?`${todo.length} of ${mine.length} left to play. `:`All ${mine.length} done. `)+`Next new puzzle in ${dur(soon)}.`;
+ if(f)document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus();
+}
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{$('save').textContent='This browser is blocking storage, so ticks will be lost when you close the page.'}};
+const api=async(path,method='GET',body)=>{const x=await fetch('/api/'+path,{method,body:body&&JSON.stringify(body)});const j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(new Error(j.error||x.status),{status:x.status});return j};
+const merge=n=>{let c=false;for(const [k,v] of Object.entries(n))if(v&&(v.t||0)>(S[k]?.t||0)){S[k]=v;c=true}if(c){keep('board',S);render()}};
+let code=read('code',null),dirty=new Set(read('dirty',[])),timer;
+async function sync(){if(!code)return;clearTimeout(timer);const ids=[...dirty],sent=Object.fromEntries(ids.map(i=>[i,S[i]]));try{merge(ids.length?await api('board/'+code,'PUT',sent):await api('board/'+code));for(const i of ids)if(S[i]?.t===sent[i]?.t)dirty.delete(i);keep('dirty',[...dirty]);$('save').textContent='Syncing between your devices.'}catch{$('save').textContent='Could not sync just now. Changes are kept here and will be sent later.'}}
+function change(id,fn){const o=structuredClone(S[id]||{});fn(o);o.t=Date.now();S={...S,[id]:o};keep('board',S);if(code){dirty.add(id);keep('dirty',[...dirty]);clearTimeout(timer);timer=setTimeout(sync,800)}render()}
+
+function mark(g,text){change(g.id,o=>{const d=o.days||{};if(text===null)delete d[day(g.zone)];else d[day(g.zone)]=text;o.days=Object.fromEntries(Object.entries(d).sort().slice(-400))})}
+const get=id=>games().find(g=>g.id===id);
+function openInfo(id,text){const g=get(id);if(!g)return;cur=id;const n=Object.keys(S[id]?.days||{}).length;$('iname').textContent=g.name;$('istat').textContent=`${streak(g)} day streak, ${n} played. New puzzle ${g.zone?'at midnight in New York':'at your midnight'}.`;$('res').value=text??(S[id]?.days?.[day(g.zone)]||'');$('ifav').textContent=fav(g)?'Remove from my games':'Add to my games';$('idel').hidden=!g.own;$('iico').value=S[id]?.icon||'';if(!$('info').open)$('info').showModal()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tab],[data-play],[data-done],[data-info]');if(!b)return;const x=b.dataset;
+ if(x.tab){tab=x.tab;q=$('q').value='';render()}
+ else if(x.play){const g=get(x.play);if(g){asked[g.id]=day(g.zone);keep('asked',asked)}}
+ else if(x.done){const g=get(x.done);if(done(g)&&S[g.id].days[day(g.zone)])openInfo(g.id);else mark(g,done(g)?null:'')}
+ else openInfo(x.info)});
+$('q').oninput=e=>{q=e.target.value.trim();render()};
+$('isave').onclick=()=>{const g=get(cur),v=$('res').value.trim(),i=$('iico').value.trim();if(i&&!/^https:\/\//.test(i)){$('istat').textContent='The icon address must start with https://';return}if(v||done(g))mark(g,v);if(i!==(S[cur]?.icon||'')){delete stage[cur];change(cur,o=>{if(i)o.icon=i;else delete o.icon})}$('info').close()};
+$('ifav').onclick=()=>{const v=!fav(get(cur));change(cur,o=>{o.fav=v});$('info').close()};
+$('idel').onclick=()=>{change(cur,o=>{for(const k in o)delete o[k]});$('info').close()};
+$('iclose').onclick=()=>$('info').close();$('aclose').onclick=()=>$('addd').close();
+$('add').onclick=()=>$('addd').showModal();
+$('af').onsubmit=e=>{e.preventDefault();const url=$('au').value.trim(),name=$('an').value.trim();if(!/^https:\/\//.test(url)||!name){$('aerr').textContent='Give a name and an address that starts with https://';return}
+ change('own-'+Date.now().toString(36),o=>{o.custom={name,url,cat:$('ac').value,zone:$('az').value};o.fav=true});$('aerr').textContent='';$('af').reset();$('addd').close()};
+$('copy').onclick=async e=>{const b=e.currentTarget,t=games().filter(done).map(g=>S[g.id].days[day(g.zone)]||g.name+': done').join('\n\n');let m='Nothing done yet';if(t)try{await navigator.clipboard.writeText(t);m='Copied'}catch{m='Copy was blocked'}b.textContent=m;setTimeout(()=>b.textContent='Copy my results',2000)};
+let seen={'':day(''),et:day('et')};
+setInterval(()=>{for(const z of['','et'])if(day(z)!==seen[z]){seen[z]=day(z);const n=games().filter(g=>fav(g)&&(g.zone||'')===z).map(g=>g.name);if(n.length){$('news').hidden=false;$('news').textContent='New puzzles are out: '+n.join(', ');pop(n)}}},1000);
+setInterval(()=>{if(!document.querySelector('dialog[open]'))render()},30000);
+// Notifications
+const note=()=>{const t='New now: '+games().filter(fav).map(g=>g.name).join(', ');if(t!==note.t&&'caches' in window){note.t=t;caches.open('board').then(c=>c.put('/mine',new Response(t))).catch(()=>{})}};
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const reg=canPush?navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+const pop=async n=>{const r=await reg;if(r&&Notification.permission==='granted'&&read('notify',null))r.showNotification('New puzzles are out',{body:n.join(', '),icon:'/icon-192.png',tag:'daily'})};
+const iPhone=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const say=t=>{$('ntext').textContent=t};
+function bell(){const on=read('notify',null);$('bell').textContent=on?'Notifications on':'Notify me';$('non').textContent=on?'Save time':'Turn on';$('ntest').hidden=$('noff').hidden=!on;$('non').hidden=$('nl').hidden=!canPush;
+ say(!canPush?(iPhone?'On iPhone and iPad, tap Share, then Add to Home Screen. Open the board from that icon and come back here.':'This browser cannot show notifications.'):on?'You get one notification a day, even when this page is closed.':'Get one notification a day when the new puzzles are out, even when this page is closed. In the UK, Krillion changes at 5am for most of the year and most others at midnight.')}
+const raw=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function signUp(time){const r=await reg;if(!r)throw new Error('no worker');const {key}=await api('key'),k=raw(key);let s=await r.pushManager.getSubscription();
+ if(s&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(k)){await s.unsubscribe();s=null}
+ s??=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});await api('push','POST',{endpoint:s.endpoint,time,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});keep('notify',time)}
+$('nt').innerHTML=Array.from({length:48},(_,i)=>{const v=String(i>>1).padStart(2,'0')+(i%2?':30':':00');return `<option>${v}</option>`}).join('');$('nt').value=read('notify',null)||'08:00';
+$('bell').onclick=()=>{bell();$('nd').showModal()};$('nclose').onclick=()=>$('nd').close();
+$('non').onclick=async()=>{if(await Notification.requestPermission()!=='granted'){say('Notifications are blocked for this site. Allow them in your browser settings, then try again.');return}
+ say('Turning on');try{await signUp($('nt').value);bell();say('Done. You will be notified at '+$('nt').value+' each day.')}catch(e){say(e.status===409?'This board already has its maximum of 40 devices.':'That did not work. Check your connection and try again.')}};
+$('ntest').onclick=async()=>{const s=await(await reg)?.pushManager.getSubscription();try{await api('test','POST',{endpoint:s.endpoint});say('Test sent. It should pop up within a few seconds.')}catch{say('The test could not be sent. Turn notifications off and on again.')}};
+$('noff').onclick=async()=>{try{const s=await(await reg)?.pushManager.getSubscription();if(s){await api('push','DELETE',{endpoint:s.endpoint});await s.unsubscribe()}keep('notify',null);bell();say('Notifications are off.')}catch{say('Could not turn them off just now. Try again.')}};
+// Sharing one board between devices
+$('dev').onclick=()=>{if(!code){code=[...crypto.getRandomValues(new Uint8Array(24))].map(n=>'abcdefghijklmnopqrstuvwxyz012345'[n&31]).join('');keep('code',code);dirty=new Set(Object.keys(S))}$('dl').value=location.origin+'/#sync='+code;$('dmsg').textContent='';$('dd').showModal();sync()};
+$('dcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dl').value);$('dmsg').textContent='Copied'}catch{$('dl').select();$('dmsg').textContent='Press copy on your keyboard'}};$('dclose').onclick=()=>$('dd').close();
+const join=()=>{const m=location.hash.match(/^#sync=([a-z0-9]{24})$/);if(!m)return;code=m[1];keep('code',code);dirty=new Set(Object.keys(S));history.replaceState(null,'','/')};
+S=read('board',{});asked=read('asked',{});join();render();bell();sync();
+addEventListener('hashchange',()=>{join();sync()});
+addEventListener('pageshow',e=>{if(e.persisted){S=read('board',{});asked=read('asked',{});render();sync()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync()}});
+if(read('notify',null)&&canPush&&Notification.permission==='granted')signUp(read('notify')).catch(()=>{});
+}
+</script></body></html>
