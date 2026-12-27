@@ -109,12 +109,6 @@ export default {
     const store = env.STORE.get(env.STORE.idFromName('main'));
     if (what === 'icon' && m === 'GET') return icon(arg);
     if (what === 'frames' && m === 'GET') return json(await store.frames());
-    if (what === 'why' && m === 'GET') { // what each game's site says about being shown inside another site
-      return json(Object.fromEntries(await Promise.all(GAMES.map(async g => { try {
-        const r = await fetch(g.url, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(8000) }); await r.body?.cancel();
-        return [g.id, [r.status, r.url === g.url ? '' : r.url, r.headers.get('x-frame-options'), (r.headers.get('content-security-policy') || '').match(/frame-ancestors[^;,]*/i)?.[0], r.headers.get('cf-mitigated'), r.headers.get('cross-origin-opener-policy')]];
-      } catch (e) { return [g.id, String(e.message)]; } }))));
-    }
     if (what === 'key' && m === 'GET') return json({ key: await store.publicKey() });
     if (m !== 'GET' && req.headers.get('origin') !== u.origin) return json({ error: 'Wrong site' }, 403);
     let body = {};

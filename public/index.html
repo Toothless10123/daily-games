@@ -47,7 +47,7 @@ footer{padding-block:28px 48px;font-size:14px}footer p{max-width:68ch}
 </style>
 <div id="grid"></div><p id="none" hidden>No games match. Try another tab, or add one yourself.</p></main>
 <footer><div class="acts"><button id="add">Add a game</button><button id="dev">Use on another device</button><button id="mode"></button></div>
-<p>Every game is the official one from its own site. Games that allow it open right here with a bar for switching between them. The rest open in one separate games tab, so this board stays open. So the puzzle is always today's real one. A game played inside this page may start a new streak, because browsers keep it apart from visits to its own site; use the games tab button to carry on an old one. This board is not connected to those sites, so tick games off here yourself. Games with no published reset time are shown as changing at your midnight.</p><p id="save"></p></footer>
+<p>Every game is the official one on its own site, so the puzzle is always today's real one and your streaks there carry on. All games open in the same single games tab: pick another here and it replaces the last one. This board is not connected to those sites, so tick games off here yourself. Games with no published reset time are shown as changing at your midnight.</p><p id="save"></p></footer>
 <style>
 dialog{border:0;border-radius:16px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#1b1230b0}dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1}
@@ -142,10 +142,10 @@ let seen={'':day(''),et:day('et')};
 setInterval(()=>{for(const z of['','et'])if(day(z)!==seen[z]){seen[z]=day(z);const n=games().filter(g=>fav(g)&&(g.zone||'')===z).map(g=>g.name);if(n.length){$('news').hidden=false;$('news').textContent='New puzzles are out: '+n.join(', ');pop(n)}}},1000);
 setInterval(()=>{if(!document.querySelector('dialog[open]'))render()},30000);
 // Playing: inside this page where the game's own site allows it, otherwise in one shared tab
-let frames=read('frames',{}),inside=read('inside',true),now=null;
+let frames=read('frames',{}),inside=read('inapp',false),now=null;
 const canShow=g=>inside&&!g.own&&frames[g.id]===true;
 function bar(){
- $('mode').textContent=inside?'Open every game in the games tab':'Open games inside this page';
+ $('mode').textContent=inside?'Open every game the same way':'Open games in this page where possible';
  if(!now)return;const g=get(now),mine=games().filter(v=>fav(v)||v.id===now),i=mine.findIndex(v=>v.id===now),x=$('strip').scrollLeft;if(!g)return;
  $('strip').innerHTML=mine.map(v=>`<a href="${esc(v.url)}" target="daily-game" data-play="${esc(v.id)}" data-k="s-${esc(v.id)}" title="${esc(v.name)}" aria-label="${esc(v.name)}${done(v)?', done':''}" aria-current="${v.id===now}" class="${done(v)?'fin':''}" style="--c:var(--${TABS.some(t=>t[0]===v.cat)?v.cat:'word'})"><span class="pic">${art(v)}</span></a>`).join('');$('strip').scrollLeft=x;
  $('pdone').textContent=done(g)?'Done':'Mark done';$('pdone').setAttribute('aria-pressed',done(g));
@@ -161,7 +161,7 @@ function go(g,e){asked[g.id]=day(g.zone);keep('asked',asked);if(e.metaKey||e.ctr
 const shut=()=>{now=null;$('player').hidden=true;$('stage').replaceChildren();document.body.style.overflow='';render()};
 $('pall').onclick=()=>{history.state?.play?history.back():shut()};addEventListener('popstate',()=>{if(now&&!history.state?.play)shut()});
 $('pdone').onclick=()=>{const g=get(now);mark(g,done(g)?null:'')};
-$('mode').onclick=()=>{inside=!inside;keep('inside',inside);render()};
+$('mode').onclick=()=>{inside=!inside;keep('inapp',inside);render()};
 api('frames').then(f=>{frames=f;keep('frames',f);bar()}).catch(()=>{});
 // Notifications
 const note=()=>{const t='New now: '+games().filter(fav).map(g=>g.name).join(', ');if(t!==note.t&&'caches' in window){note.t=t;caches.open('board').then(c=>c.put('/mine',new Response(t))).catch(()=>{})}};
