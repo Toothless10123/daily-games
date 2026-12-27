@@ -57,6 +57,14 @@ export class Store extends DurableObject {
       } catch (e) { console.log('push failed', e.message); }
     }
   }
+  // Which games' own sites allow being shown inside another site. Rechecked once a day.
+  async frames() {
+    const c = await this.ctx.storage.get('frames');
+    if (c && Date.now() - c.at < 864e5) return c.map;
+    const map = Object.fromEntries(await Promise.all(GAMES.map(async g => [g.id, await framable(g.url)])));
+    await this.ctx.storage.put('frames', { at: Date.now(), map });
+    return map;
+  }
   async board(code) { return (await this.ctx.storage.get('board:' + code)) || {}; }
   async mergeBoard(code, incoming) {
     const b = await this.board(code);
@@ -65,6 +73,16 @@ export class Store extends DurableObject {
     await this.ctx.storage.put('board:' + code, b);
     return b;
   }
+}
+
+async function framable(url) {
+  try {
+    const r = await fetch(url, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(8000) });
+    await r.body?.cancel();
+    if (!r.ok || r.headers.get('x-frame-options')) return false;
+    const rules = (r.headers.get('content-security-policy') || '').split(/[;,]/).map(x => x.trim().toLowerCase().split(/\s+/)).filter(x => x[0] === 'frame-ancestors');
+    return rules.every(x => x.includes('*') || x.includes('https:'));
+  } catch { return false; }
 }
 
 // Sends the browser to the icon that the game's own page names.
@@ -90,6 +108,7 @@ export default {
     const u = new URL(req.url), [, , what, arg] = u.pathname.split('/'), m = req.method;
     const store = env.STORE.get(env.STORE.idFromName('main'));
     if (what === 'icon' && m === 'GET') return icon(arg);
+    if (what === 'frames' && m === 'GET') return json(await store.frames());
     if (what === 'key' && m === 'GET') return json({ key: await store.publicKey() });
     if (m !== 'GET' && req.headers.get('origin') !== u.origin) return json({ error: 'Wrong site' }, 403);
     let body = {};

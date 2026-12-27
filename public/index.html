@@ -28,7 +28,7 @@ header p{margin:6px 0 0}
 #q{flex:1 1 180px;max-width:280px}
 </style>
 <header><div><h1>Daily games</h1><p id="sum" role="status">Loading your board</p></div>
-<div class="acts"><a class="go" id="next" href="https://www.nytimes.com/games/wordle/index.html">Play Wordle</a><button id="bell">Notify me</button><button id="copy">Copy my results</button></div></header>
+<div class="acts"><a class="go" id="next" target="daily-game" href="https://www.nytimes.com/games/wordle/index.html">Play Wordle</a><button id="bell">Notify me</button><button id="copy">Copy my results</button></div></header>
 <main><div id="news" role="status" hidden></div>
 <div id="bar"><div id="tabs"></div><input id="q" type="search" placeholder="Find a game" aria-label="Find a game"></div>
 <style>
@@ -46,13 +46,27 @@ header p{margin:6px 0 0}
 footer{padding-block:28px 48px;font-size:14px}footer p{max-width:68ch}
 </style>
 <div id="grid"></div><p id="none" hidden>No games match. Try another tab, or add one yourself.</p></main>
-<footer><div class="acts"><button id="add">Add a game</button><button id="dev">Use on another device</button></div>
-<p>Each tile opens the game on its own official site in this tab; press Back to return here. The game runs on that site, so the puzzle is always today's real one and your streaks there carry on. This board is not connected to those sites, so tick games off here yourself. Games with no published reset time are shown as changing at your midnight.</p><p id="save"></p></footer>
+<footer><div class="acts"><button id="add">Add a game</button><button id="dev">Use on another device</button><button id="mode"></button></div>
+<p>Every game is the official one from its own site. Games that allow it open right here with a bar for switching between them. The rest open in one separate games tab, so this board stays open. The puzzle comes from that site, so the puzzle is always today's real one and your streaks there carry on. This board is not connected to those sites, so tick games off here yourself. Games with no published reset time are shown as changing at your midnight.</p><p id="save"></p></footer>
 <style>
 dialog{border:0;border-radius:16px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#1b1230b0}dialog h2{margin:0 0 8px;font-size:26px;line-height:1.1}
 dialog label{display:block;margin:12px 0;font-weight:500}dialog .acts{margin-top:16px}dialog button{background:var(--bg)}
 </style>
+<style>
+#player{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg)}#player[hidden]{display:none}
+#pbar{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left));flex:none}
+#pbar button,#pbar>a{flex:none;padding:8px 12px;font-size:14px}
+#strip{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:3px}
+#strip a{flex:none;width:44px;height:44px;border-radius:12px;background:var(--c);display:block;padding:4px;opacity:.75;position:relative}
+#strip a[aria-current=true]{opacity:1;outline:3px solid var(--ink)}#strip .pic{display:block;width:36px;height:36px;margin:0!important}#strip .pic img{border-radius:9px}
+#strip .fin::after{content:"";position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#1f9d4d;border:2px solid var(--bg)}
+#stage{flex:1;position:relative}#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#out{padding:12vh 20px;text-align:center}#out p{max-width:46ch;margin:8px auto 20px}#out h2{font-size:32px;margin:0}
+@media(max-width:600px){#pbar{flex-wrap:wrap}#strip{order:9;flex:1 0 100%}#pdone{margin-left:auto}}
+</style>
+<section id="player" aria-label="Game" hidden><div id="pbar"><button id="pall">All games</button><div id="strip"></div><button id="pdone">Mark done</button><a class="go" id="pnext" target="daily-game">Next game</a></div>
+<div id="stage"></div></section>
 <dialog id="info" aria-labelledby="iname"><h2 id="iname"></h2><p id="istat"></p><label>Today's result<textarea id="res" rows="6" maxlength="1500" placeholder="Paste the text from the game's Share button"></textarea></label>
 <label>Icon address, if the picture is wrong<input id="iico" type="url" placeholder="https://"></label>
 <div class="acts"><button id="isave">Save</button><button id="ifav"></button><button id="idel">Delete game</button><button id="iclose">Close</button></div></dialog>
@@ -92,8 +106,8 @@ function render(){
  const list=all.filter(g=>(q||tab==='all'||(tab==='mine'?fav(g):g.cat===tab))&&g.name.toLowerCase().includes(q.toLowerCase()));
  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" data-k="tab-${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
  $('grid').innerHTML=list.map(g=>{const d=done(g),s=streak(g);
-  return `<div class="t ${d?'done':asked[g.id]===day(g.zone)?'ask':''}" style="--c:var(--${TABS.some(t=>t[0]===g.cat)?g.cat:'word'})"><a href="${esc(g.url)}" data-play="${esc(g.id)}" data-k="p-${esc(g.id)}"><span class="pic">${art(g)}</span><b>${esc(g.name)}</b><span>${d?'New one in '+dur(left(g.zone)):esc(g.hint)}</span></a><div class="row"><button class="d" data-done="${esc(g.id)}" data-k="d-${esc(g.id)}" aria-pressed="${d}">${d?(s>1?s+' days running':'Done'):asked[g.id]===day(g.zone)?'Finished?':'Mark done'}</button><button data-info="${esc(g.id)}" data-k="i-${esc(g.id)}" aria-label="Result and options for ${esc(g.name)}">More</button></div></div>`}).join('');
- $('none').hidden=!!list.length;
+  return `<div class="t ${d?'done':asked[g.id]===day(g.zone)?'ask':''}" style="--c:var(--${TABS.some(t=>t[0]===g.cat)?g.cat:'word'})"><a href="${esc(g.url)}" target="daily-game" data-play="${esc(g.id)}" data-k="p-${esc(g.id)}"><span class="pic">${art(g)}</span><b>${esc(g.name)}</b><span>${d?'New one in '+dur(left(g.zone)):esc(g.hint)}</span></a><div class="row"><button class="d" data-done="${esc(g.id)}" data-k="d-${esc(g.id)}" aria-pressed="${d}">${d?(s>1?s+' days running':'Done'):asked[g.id]===day(g.zone)?'Finished?':'Mark done'}</button><button data-info="${esc(g.id)}" data-k="i-${esc(g.id)}" aria-label="Result and options for ${esc(g.name)}">More</button></div></div>`}).join('');
+ $('none').hidden=!!list.length;bar();
  const nx=todo[0];$('next').hidden=!nx;if(nx){$('next').textContent='Play '+nx.name;$('next').href=nx.url;$('next').dataset.play=nx.id}
  const soon=mine.length?Math.min(...mine.map(g=>left(g.zone))):0;
  $('sum').textContent=!mine.length?'Pick your games from the All tab.':(todo.length?`${todo.length} of ${mine.length} left to play. `:`All ${mine.length} done. `)+`Next new puzzle in ${dur(soon)}.`;
@@ -112,7 +126,7 @@ function openInfo(id,text){const g=get(id);if(!g)return;cur=id;const n=Object.ke
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tab],[data-play],[data-done],[data-info]');if(!b)return;const x=b.dataset;
  if(x.tab){tab=x.tab;q=$('q').value='';render()}
- else if(x.play){const g=get(x.play);if(g){asked[g.id]=day(g.zone);keep('asked',asked)}}
+ else if(x.play){const g=get(x.play);if(g)go(g,e)}
  else if(x.done){const g=get(x.done);if(done(g)&&S[g.id].days[day(g.zone)])openInfo(g.id);else mark(g,done(g)?null:'')}
  else openInfo(x.info)});
 $('q').oninput=e=>{q=e.target.value.trim();render()};
@@ -127,6 +141,28 @@ $('copy').onclick=async e=>{const b=e.currentTarget,t=games().filter(done).map(g
 let seen={'':day(''),et:day('et')};
 setInterval(()=>{for(const z of['','et'])if(day(z)!==seen[z]){seen[z]=day(z);const n=games().filter(g=>fav(g)&&(g.zone||'')===z).map(g=>g.name);if(n.length){$('news').hidden=false;$('news').textContent='New puzzles are out: '+n.join(', ');pop(n)}}},1000);
 setInterval(()=>{if(!document.querySelector('dialog[open]'))render()},30000);
+// Playing: inside this page where the game's own site allows it, otherwise in one shared tab
+let frames=read('frames',{}),inside=read('inside',true),now=null;
+const canShow=g=>inside&&!g.own&&frames[g.id]===true;
+function bar(){
+ $('mode').textContent=inside?'Open every game in the games tab':'Open games inside this page';
+ if(!now)return;const g=get(now),mine=games().filter(v=>fav(v)||v.id===now),i=mine.findIndex(v=>v.id===now),x=$('strip').scrollLeft;if(!g)return;
+ $('strip').innerHTML=mine.map(v=>`<a href="${esc(v.url)}" target="daily-game" data-play="${esc(v.id)}" data-k="s-${esc(v.id)}" title="${esc(v.name)}" aria-label="${esc(v.name)}${done(v)?', done':''}" aria-current="${v.id===now}" class="${done(v)?'fin':''}" style="--c:var(--${TABS.some(t=>t[0]===v.cat)?v.cat:'word'})"><span class="pic">${art(v)}</span></a>`).join('');$('strip').scrollLeft=x;
+ $('pdone').textContent=done(g)?'Done':'Mark done';$('pdone').setAttribute('aria-pressed',done(g));
+ const n=[...mine.slice(i+1),...mine.slice(0,i)].find(v=>!done(v));$('pnext').hidden=!n;if(n){$('pnext').href=n.url;$('pnext').dataset.play=n.id;$('pnext').textContent='Next: '+n.name}
+}
+function show(g){
+ if(now===null)history.pushState({play:1},'');now=g.id;$('player').hidden=false;document.body.style.overflow='hidden';
+ if(canShow(g)){const f=document.createElement('iframe');f.src=g.url;f.title=g.name;f.allow='clipboard-write; fullscreen';$('stage').replaceChildren(f)}
+ else $('stage').innerHTML=`<div id="out"><h2>${esc(g.name)} is in your games tab</h2><p>Its own site does not let it be shown inside other sites. Come back to this tab to pick the next game.</p><a class="go" href="${esc(g.url)}" target="daily-game">Open ${esc(g.name)} again</a></div>`;
+ render();$('strip').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});
+}
+function go(g,e){asked[g.id]=day(g.zone);keep('asked',asked);if(e.metaKey||e.ctrlKey||e.shiftKey)return;if(canShow(g)){e.preventDefault();show(g)}else if(now)show(g);else setTimeout(render,300)}
+const shut=()=>{now=null;$('player').hidden=true;$('stage').replaceChildren();document.body.style.overflow='';render()};
+$('pall').onclick=()=>{history.state?.play?history.back():shut()};addEventListener('popstate',()=>{if(now&&!history.state?.play)shut()});
+$('pdone').onclick=()=>{const g=get(now);mark(g,done(g)?null:'')};
+$('mode').onclick=()=>{inside=!inside;keep('inside',inside);render()};
+api('frames').then(f=>{frames=f;keep('frames',f);bar()}).catch(()=>{});
 // Notifications
 const note=()=>{const t='New now: '+games().filter(fav).map(g=>g.name).join(', ');if(t!==note.t&&'caches' in window){note.t=t;caches.open('board').then(c=>c.put('/mine',new Response(t))).catch(()=>{})}};
 const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -150,7 +186,7 @@ $('noff').onclick=async()=>{try{const s=await(await reg)?.pushManager.getSubscri
 $('dev').onclick=()=>{if(!code){code=[...crypto.getRandomValues(new Uint8Array(24))].map(n=>'abcdefghijklmnopqrstuvwxyz012345'[n&31]).join('');keep('code',code);dirty=new Set(Object.keys(S))}$('dl').value=location.origin+'/#sync='+code;$('dmsg').textContent='';$('dd').showModal();sync()};
 $('dcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dl').value);$('dmsg').textContent='Copied'}catch{$('dl').select();$('dmsg').textContent='Press copy on your keyboard'}};$('dclose').onclick=()=>$('dd').close();
 const join=()=>{const m=location.hash.match(/^#sync=([a-z0-9]{24})$/);if(!m)return;code=m[1];keep('code',code);dirty=new Set(Object.keys(S));history.replaceState(null,'','/')};
-S=read('board',{});asked=read('asked',{});join();render();bell();sync();
+if(history.state?.play)history.replaceState(null,'');S=read('board',{});asked=read('asked',{});join();render();bell();sync();
 addEventListener('hashchange',()=>{join();sync()});
 addEventListener('pageshow',e=>{if(e.persisted){S=read('board',{});asked=read('asked',{});render();sync()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync()}});
